@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/item_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <ImageView
+        android:id="@+id/card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:adjustViewBounds="true"
+        android:scaleType="fitCenter" />
+
+    <ViewFlipper
+        android:id="@+id/title_flip"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:autoStart="true"
+        android:flipInterval="15000"
+        android:inAnimation="@anim/title_scroll" />
+
+    <ViewFlipper
+        android:id="@+id/dots_a"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:autoStart="true"
+        android:flipInterval="5300"
+        android:inAnimation="@anim/wobble_a" />
+
+    <ViewFlipper
+        android:id="@+id/dots_b"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:autoStart="true"
+        android:flipInterval="7100"
+        android:inAnimation="@anim/wobble_b" />
+
+    <ViewFlipper
+        android:id="@+id/dots_c"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:autoStart="true"
+        android:flipInterval="9700"
+        android:inAnimation="@anim/wobble_c" />
+
+    <ViewFlipper
+        android:id="@+id/flame_flip"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:autoStart="true"
+        android:flipInterval="3600"
+        android:inAnimation="@anim/flame_in"
+        android:outAnimation="@anim/flame_out" />
+</FrameLayout>

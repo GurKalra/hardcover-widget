@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:fillAfter="true"
+    android:shareInterpolator="false">
+    <translate android:fromYDelta="0%" android:toYDelta="10%"  android:startOffset="0"    android:duration="140" android:interpolator="@android:anim/linear_interpolator" />
+    <translate android:fromYDelta="0%" android:toYDelta="-22%" android:startOffset="140"  android:duration="140" android:interpolator="@android:anim/linear_interpolator" />
+    <translate android:fromYDelta="0%" android:toYDelta="18%"  android:startOffset="280"  android:duration="140" android:interpolator="@android:anim/linear_interpolator" />
+    <translate android:fromYDelta="0%" android:toYDelta="-15%" android:startOffset="420"  android:duration="140" android:interpolator="@android:anim/linear_interpolator" />
+    <translate android:fromYDelta="0%" android:toYDelta="22%"  android:startOffset="560"  android:duration="140" android:interpolator="@android:anim/linear_interpolator" />
+    <translate android:fromYDelta="0%" android:toYDelta="-18%" android:startOffset="700"  android:duration="140" android:interpolator="@android:anim/linear_interpolator" />
+    <translate android:fromYDelta="0%" android:toYDelta="14%"  android:startOffset="840"  android:duration="140" android:interpolator="@android:anim/linear_interpolator" />
+    <translate android:fromYDelta="0%" android:toYDelta="-20%" android:startOffset="980"  android:duration="140" android:interpolator="@android:anim/linear_interpolator" />
+    <translate android:fromYDelta="0%" android:toYDelta="15%"  android:startOffset="1120" android:duration="140" android:interpolator="@android:anim/linear_interpolator" />
+    <translate android:fromYDelta="0%" android:toYDelta="-4%"  android:startOffset="1260" android:duration="140" android:interpolator="@android:anim/linear_interpolator" />
+</set>
