@@ -2,7 +2,7 @@
 
 # Hardcover Widget
 
-**An unofficial home-screen widget for [Hardcover](https://hardcover.app) - your currently-reading books, streak and progress, right on your wallpaper.**
+**An unofficial home-screen widget for [Hardcover](https://hardcover.app) - your currently-reading books, streak and progress, right on your screen.**
 
 ![Platform](https://img.shields.io/badge/platform-Android%2012%2B-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-native-7F52FF?logo=kotlin&logoColor=white)
