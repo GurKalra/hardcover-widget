@@ -2,7 +2,7 @@
 
 # Hardcover Widget
 
-**An unofficial home-screen widget for [Hardcover](https://hardcover.app) — your currently-reading books, streak and progress, right on your wallpaper.**
+**An unofficial home-screen widget for [Hardcover](https://hardcover.app) - your currently-reading books, streak and progress, right on your wallpaper.**
 
 ![Platform](https://img.shields.io/badge/platform-Android%2012%2B-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-native-7F52FF?logo=kotlin&logoColor=white)
@@ -17,7 +17,7 @@
 
 ## What it is
 
-Hardcover has no widget, so I made one. It's a glassy, translucent card that shows what you're reading and how far along you are, without opening the app.
+Hardcover has no widget, so I made one. It's a glassy, translucent-esc card that shows what you're reading and how far along you are, without opening the app.
 
 - **Glass look:** a translucent gradient card with only white and black type
 - **Multiple books:** every "currently reading" book is scrollable inside the widget, with page-indicator dots
@@ -91,12 +91,6 @@ The APK lands in `app/build/outputs/apk/debug/`.
 Fonts used: **SF Telegraphic**, **Kalnia** and **Times New Roman**.
 
 ---
-
-## Roadmap
-
-- [ ] More widget sizes
-- [ ] Theme options
-- [ ] "Want to read" and "recently finished" views
 
 Ideas and bug reports are welcome. Please [open an issue](https://github.com/GurKalra/hardcover-widget/issues).
 
