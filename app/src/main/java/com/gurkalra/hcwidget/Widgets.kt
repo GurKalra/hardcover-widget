@@ -80,8 +80,12 @@ private class Factory(
     override fun getCount() = books.size
     override fun getLoadingView(): RemoteViews? = null
     override fun getViewTypeCount() = 1
-    override fun getItemId(position: Int) = books.getOrNull(position)?.id?.toLong() ?: position.toLong()
     override fun hasStableIds() = true
+
+    override fun getItemId(position: Int): Long {
+        val b = books.getOrNull(position) ?: return position.toLong()
+        return "${b.id}|${b.pagesRead}".hashCode().toLong()
+    }
 
     override fun getViewAt(position: Int): RemoteViews {
         val b = books[position]
