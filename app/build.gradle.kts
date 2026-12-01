@@ -10,9 +10,9 @@ android {
 
     defaultConfig {
         applicationId = "com.gurkalra.hcwidget"
-        minSdk = 26 
+        minSdk = 26
         targetSdk = 37
-        versionCode = 2
+        versionCode = 8
         versionName = "1.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

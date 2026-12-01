@@ -11,11 +11,35 @@ import android.net.Uri
 import android.view.View
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
+import android.content.BroadcastReceiver
+import android.content.IntentFilter
+import androidx.core.content.ContextCompat
 import android.graphics.Bitmap
-import kotlin.math.roundToInt
 
-// find yours: Play Store link of Hardcover has ...?id=<package>, or `adb shell pm list packages | grep -i hardcover`
 const val HARDCOVER_PKG = "hardcover.app"
+
+fun pushWidget(c: Context, m: AppWidgetManager, id: Int, kind: String) {
+    val ver = c.getSharedPreferences("hc", Context.MODE_PRIVATE).getLong("ver", 0L)
+    val rv = RemoteViews(c.packageName, R.layout.widget_root)
+    val svc = Intent(c, StackService::class.java).apply {
+        putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+        putExtra("kind", kind)
+        data = Uri.parse("hcwidget://$kind/$id?v=$ver")
+    }
+    rv.setRemoteAdapter(R.id.stack, svc)
+    rv.setEmptyView(R.id.stack, R.id.empty)
+
+    val pi = PendingIntent.getActivity(
+        c, 0, Intent(c, TapActivity::class.java),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
+    )
+    rv.setPendingIntentTemplate(R.id.stack, pi)
+    rv.setOnClickPendingIntent(
+        R.id.empty,
+        PendingIntent.getActivity(c, 1, Intent(c, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+    )
+    m.updateAppWidget(id, rv)
+}
 
 abstract class BaseWidget(private val kind: String) : AppWidgetProvider() {
 
@@ -29,24 +53,7 @@ abstract class BaseWidget(private val kind: String) : AppWidgetProvider() {
     }
 
     override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) {
-        for (id in ids) {
-            val rv = RemoteViews(c.packageName, R.layout.widget_root)
-            val svc = Intent(c, StackService::class.java).apply {
-                putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
-                putExtra("kind", kind)
-                data = Uri.parse(toUri(Intent.URI_INTENT_SCHEME))
-            }
-            rv.setRemoteAdapter(R.id.stack, svc)
-            rv.setEmptyView(R.id.stack, R.id.empty)
-
-            val open = c.packageManager.getLaunchIntentForPackage(HARDCOVER_PKG)
-                ?: Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            val pi = PendingIntent.getActivity(
-                c, 0, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
-            )
-            rv.setPendingIntentTemplate(R.id.stack, pi)
-            m.updateAppWidget(id, rv)
-        }
+        for (id in ids) pushWidget(c, m, id, kind)
         m.notifyAppWidgetViewDataChanged(ids, R.id.stack)
     }
 }
@@ -55,6 +62,33 @@ class Widget4x2 : BaseWidget("4x2")
 class Widget2x2 : BaseWidget("2x2")
 
 class StackService : RemoteViewsService() {
+    private var unlockRx: BroadcastReceiver? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        val rx = object : BroadcastReceiver() {
+            override fun onReceive(c: Context, i: Intent) {
+                val sp = c.getSharedPreferences("hc", Context.MODE_PRIVATE)
+                val now = System.currentTimeMillis()
+                // at most once every 2 minutes
+                if (now - sp.getLong("lastUnlockSync", 0L) > 120_000L) {
+                    sp.edit().putLong("lastUnlockSync", now).apply()
+                    Sync.now(c)
+                }
+            }
+        }
+        ContextCompat.registerReceiver(
+            this, rx, IntentFilter(Intent.ACTION_USER_PRESENT), ContextCompat.RECEIVER_NOT_EXPORTED
+        )
+        unlockRx = rx
+    }
+
+    override fun onDestroy() {
+        unlockRx?.let { unregisterReceiver(it) }
+        unlockRx = null
+        super.onDestroy()
+    }
+
     override fun onGetViewFactory(intent: Intent): RemoteViewsFactory =
         Factory(
             applicationContext,
@@ -74,7 +108,7 @@ private class Factory(
     private val big = kind == "4x2"
     private val d = ctx.resources.displayMetrics.density
 
-    override fun onCreate() {}
+    override fun onCreate() { books = Prefs.books(ctx) }
     override fun onDataSetChanged() { books = Prefs.books(ctx) }
     override fun onDestroy() {}
     override fun getCount() = books.size
@@ -97,7 +131,7 @@ private class Factory(
 
         val rv = RemoteViews(ctx.packageName, if (big) R.layout.item_4x2 else R.layout.item_2x2)
         if (big) {
-            val animate = Build.VERSION.SDK_INT>=31
+            val animate = Build.VERSION.SDK_INT >= 31
             val streak = Prefs.streak(ctx)
             val key = "${b.id}|${b.pagesRead}|$streak|$position|${books.size}|$w|$h|$animate"
             val p = cache.get(key) ?: Renderer.parts4x2(ctx, b, streak, position, books.size, w, h, animate)
