@@ -64,6 +64,7 @@ class SyncWorker(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
                 }
             }
             Sync.refreshWidgets(ctx)
+            runCatching { UpdateNotifier.maybeNotify(ctx) }
             Result.success()
         } catch (e: Exception) {
             Log.e("HCW", "sync failed", e)
