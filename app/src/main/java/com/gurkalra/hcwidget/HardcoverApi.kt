@@ -13,15 +13,24 @@ import kotlin.math.roundToInt
 object HardcoverApi {
     private val http = OkHttpClient()
 
-    private const val QUERY = """
+    private const val READING = """
         query { me { user_books(where: {status_id: {_eq: 2}}) {
             user_book_reads(order_by: {id: desc}, limit: 1) { progress progress_pages }
             book { id title pages image { url } contributions { author { name } } }
         } } }
     """
 
-    fun currentlyReading(ctx: Context, token: String): List<Book> {
-        val body = JSONObject().put("query", QUERY).toString()
+    private const val WANT = """
+        query { me { user_books(where: {status_id: {_eq: 1}}, order_by: {id: desc}, limit: 10) {
+            book { id title pages image { url } contributions { author { name } } }
+        } } }
+    """
+
+    fun currentlyReading(ctx: Context, token: String): List<Book> = fetch(ctx, token, READING)
+    fun wantToRead(ctx: Context, token: String): List<Book> = fetch(ctx, token, WANT)
+
+    private fun fetch(ctx: Context, token: String, query: String): List<Book> {
+        val body = JSONObject().put("query", query).toString()
             .toRequestBody("application/json".toMediaType())
         val req = Request.Builder()
             .url("https://api.hardcover.app/v1/graphql")

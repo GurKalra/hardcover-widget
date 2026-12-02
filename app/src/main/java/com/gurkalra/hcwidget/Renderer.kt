@@ -199,24 +199,81 @@ object Renderer {
         loadFonts(ctx)
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = canvasFor(bmp, 120f, 120f)
-        val multi = count > 1
 
-        drawCover(c, ctx, b, if (multi) RectF(36f, 8f, 84f, 80f) else RectF(34f, 9f, 86f, 87f))
-        drawFit(
-            c, "${b.percent.roundToInt()}%", 60f, if (multi) 103f else 111f, 100f,
-            tp(kalnia, if (multi) 26f else 28f, Paint.Align.CENTER)
-        )
+        drawCover(c, ctx, b, RectF(34f, 9f, 86f, 87f))
+        drawFit(c, "${b.percent.roundToInt()}%", 60f, 111f, 100f, tp(kalnia, 28f, Paint.Align.CENTER))
 
-        if (multi) {
+        if (count > 1) {
             val p = Paint(Paint.ANTI_ALIAS_FLAG)
             for (i in 0 until count) {
                 p.color = if (i == index) Color.WHITE else DIM
-                c.drawCircle(60f + (i - (count - 1) / 2f) * 9f, 113f, 2.3f, p)
+                c.drawCircle(110f, 60f + (i - (count - 1) / 2f) * 9f, 2.3f, p)
+            }
+        }
+        return bmp
+    }
+    // ---------------- want to read ----------------
+    fun want4x2(ctx: Context, pair: List<Book>, index: Int, count: Int, w: Int, h: Int): Bitmap {
+        loadFonts(ctx)
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val c = canvasFor(bmp, 300f, 139f)
+
+        val label = tp(kalnia, 28f)
+        c.drawText("want", 18f, 48f, label)
+        c.drawText("to", 18f, 79f, label)
+        c.drawText("read", 18f, 110f, label)
+
+        pair.forEachIndexed { i, b ->
+            val x = 105f + i * 90f
+            drawPlainCover(c, ctx, b, RectF(x, 15f, x + 72f, 124f))
+        }
+
+        if (count > 1) {
+            val p = Paint(Paint.ANTI_ALIAS_FLAG)
+            for (i in 0 until count) {
+                p.color = if (i == index) Color.WHITE else DIM
+                c.drawCircle(284f, 69.5f + (i - (count - 1) / 2f) * 12f, 2.4f, p)
             }
         }
         return bmp
     }
 
+    fun want2x2(ctx: Context, b: Book, index: Int, count: Int, w: Int, h: Int): Bitmap {
+        loadFonts(ctx)
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val c = canvasFor(bmp, 120f, 120f)
+
+        drawPlainCover(c, ctx, b, RectF(34f, 9f, 86f, 85f))
+        drawFit(c, "wtr", 60f, 108f, 90f, tp(kalnia, 26f, Paint.Align.CENTER))
+
+        if (count > 1) {
+            val p = Paint(Paint.ANTI_ALIAS_FLAG)
+            for (i in 0 until count) {
+                p.color = if (i == index) Color.WHITE else DIM
+                c.drawCircle(110f, 60f + (i - (count - 1) / 2f) * 9f, 2.3f, p)
+            }
+        }
+        return bmp
+    }
+
+    private fun drawPlainCover(c: Canvas, ctx: Context, b: Book, r: RectF) {
+        c.save()
+        c.clipPath(Path().apply { addRoundRect(r, 3f, 3f, Path.Direction.CW) })
+        val img = b.cover?.let { BitmapFactory.decodeFile(File(ctx.filesDir, it).path) }
+        if (img != null) {
+            val s = maxOf(r.width() / img.width, r.height() / img.height)
+            val sw = r.width() / s
+            val sh = r.height() / s
+            val src = Rect(
+                ((img.width - sw) / 2).toInt(), ((img.height - sh) / 2).toInt(),
+                ((img.width + sw) / 2).toInt(), ((img.height + sh) / 2).toInt()
+            )
+            c.drawBitmap(img, src, r, Paint(Paint.FILTER_BITMAP_FLAG))
+        } else {
+            c.drawColor(Color.rgb(43, 43, 43))
+        }
+        c.restore()
+    }
     // ---------------- shared pieces ----------------
     private fun drawCover(c: Canvas, ctx: Context, b: Book, r: RectF) {
         val stroke = 3.0f

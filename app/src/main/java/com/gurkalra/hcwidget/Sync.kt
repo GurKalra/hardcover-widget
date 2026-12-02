@@ -56,6 +56,13 @@ class SyncWorker(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
             Log.d("HCW", "synced ${books.size} books: " + books.joinToString { "${it.title} ${it.pagesRead}/${it.pages}" })
             Prefs.saveBooks(ctx, books)
             Prefs.markProgress(ctx, books.sumOf { it.pagesRead })
+            if (books.isEmpty()) {
+                try {
+                    Prefs.saveWant(ctx, HardcoverApi.wantToRead(ctx, token))
+                } catch (e: Exception) {
+                    Log.e("HCW", "want-to-read failed", e)
+                }
+            }
             Sync.refreshWidgets(ctx)
             Result.success()
         } catch (e: Exception) {

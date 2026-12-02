@@ -110,32 +110,63 @@ private class Factory(
 ) : RemoteViewsService.RemoteViewsFactory {
 
     private var books: List<Book> = emptyList()
+    private var want: List<Book> = emptyList()
     private val cache = android.util.LruCache<String, CardParts>(3)
     private val big = kind == "4x2"
     private val d = ctx.resources.displayMetrics.density
 
-    override fun onCreate() { books = Prefs.books(ctx) }
-    override fun onDataSetChanged() { books = Prefs.books(ctx) }
+    private fun load() {
+        books = Prefs.books(ctx)
+        want = if (books.isEmpty()) Prefs.want(ctx) else emptyList()
+    }
+
+    // 4x2 shows two covers per page, 2x2 shows one
+    private fun wantPages(): List<List<Book>> =
+        if (big) want.chunked(2) else want.map { listOf(it) }
+
+    override fun onCreate() { load() }
+    override fun onDataSetChanged() { load() }
     override fun onDestroy() {}
-    override fun getCount() = books.size
+    override fun getCount() = if (books.isNotEmpty()) books.size else wantPages().size
     override fun getLoadingView(): RemoteViews? = null
     override fun getViewTypeCount() = 1
     override fun hasStableIds() = true
 
     override fun getItemId(position: Int): Long {
+        if (books.isEmpty()) {
+            val pg = wantPages().getOrNull(position) ?: return position.toLong()
+            return ("w|" + pg.joinToString(",") { it.id.toString() }).hashCode().toLong()
+        }
         val b = books.getOrNull(position) ?: return position.toLong()
         return "${b.id}|${b.pagesRead}".hashCode().toLong()
     }
 
     override fun getViewAt(position: Int): RemoteViews {
-        val b = books[position]
         val o = AppWidgetManager.getInstance(ctx).getAppWidgetOptions(widgetId)
         val wDp = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, if (big) 320 else 150)
         val hDp = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, if (big) 140 else 150)
         val w = (wDp * d).toInt().coerceAtLeast(100)
         val h = (hDp * d).toInt().coerceAtLeast(100)
-
         val rv = RemoteViews(ctx.packageName, if (big) R.layout.item_4x2 else R.layout.item_2x2)
+
+        if (books.isEmpty()) {
+            val pages = wantPages()
+            val pg = pages[position]
+            if (big) {
+                rv.setImageViewBitmap(R.id.card, Renderer.want4x2(ctx, pg, position, pages.size, w, h))
+                fillStrip(rv, R.id.title_flip, null)
+                fillStrip(rv, R.id.dots_a, null)
+                fillStrip(rv, R.id.dots_b, null)
+                fillStrip(rv, R.id.dots_c, null)
+                fill(rv, R.id.flame_flip, emptyList())
+            } else {
+                rv.setImageViewBitmap(R.id.card, Renderer.want2x2(ctx, pg[0], position, pages.size, w, h))
+            }
+            rv.setOnClickFillInIntent(R.id.item_root, Intent())
+            return rv
+        }
+
+        val b = books[position]
         if (big) {
             val animate = Build.VERSION.SDK_INT >= 31
             val streak = Prefs.streak(ctx)

@@ -59,4 +59,28 @@ object Prefs {
         while (d.toString() in days) { n++; d = d.minusDays(1) }
         return n
     }
+
+    private fun encode(list: List<Book>): String {
+        val arr = JSONArray()
+        list.forEach {
+            arr.put(JSONObject()
+                .put("id", it.id).put("title", it.title).put("author", it.author)
+                .put("pages", it.pages).put("read", it.pagesRead).put("cover", it.cover ?: ""))
+        }
+        return arr.toString()
+    }
+
+    private fun decode(s: String?): List<Book> {
+        val arr = JSONArray(s ?: "[]")
+        return (0 until arr.length()).map {
+            val o = arr.getJSONObject(it)
+            Book(o.getInt("id"), o.getString("title"), o.getString("author"),
+                o.getInt("pages"), o.getInt("read"), o.getString("cover").ifBlank { null })
+        }
+    }
+
+    fun saveWant(c: Context, list: List<Book>) =
+        sp(c).edit().putString("want", encode(list)).apply()
+
+    fun want(c: Context): List<Book> = decode(sp(c).getString("want", "[]"))
 }
