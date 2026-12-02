@@ -38,6 +38,11 @@ fun pushWidget(c: Context, m: AppWidgetManager, id: Int, kind: String) {
         R.id.empty,
         PendingIntent.getActivity(c, 1, Intent(c, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
     )
+    rv.setTextViewText(
+        R.id.empty,
+        if (Prefs.token(c).isNullOrBlank()) "Tap to connect Hardcover"
+        else "No book in progress.\nStart one in Hardcover."
+    )
     m.updateAppWidget(id, rv)
 }
 
@@ -53,6 +58,7 @@ abstract class BaseWidget(private val kind: String) : AppWidgetProvider() {
     }
 
     override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) {
+        SyncAlarmReceiver.schedule(c)
         for (id in ids) pushWidget(c, m, id, kind)
         m.notifyAppWidgetViewDataChanged(ids, R.id.stack)
     }
